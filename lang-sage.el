@@ -7,9 +7,11 @@
 ;; utility.el) and sage-shell-view (inline plots and LaTeX
 ;; preview).
 ;;
-;; Reads the Sage install root from SAGE_ROOT (see README.md); the
-;; executable is derived as $SAGE_ROOT/bin/sage. If SAGE_ROOT is
-;; unset, sage-shell-mode's own defaults are left in place.
+;; Uses the Debian-packaged SageMath: sage-shell-mode itself comes
+;; from the elpa-sage-shell-mode package and the `sage' executable is
+;; resolved via PATH (/usr/bin/sage from the sagemath package).
+;; `sage-shell:sage-root' is left nil: a Debian install has no Sage
+;; source tree (SAGE_ROOT), and sage-shell-mode works without one.
 
 ;;; Code:
 
@@ -20,10 +22,8 @@
   :demand t
   :init
   (setq sage-shell:use-simple-prompt t)
-  (let ((sage-root (getenv-or-warn "SAGE_ROOT")))
-    (when sage-root
-      (setq sage-shell:sage-root sage-root)
-      (setq sage-shell:sage-executable (expand-file-name "bin/sage" sage-root))))
+  (setq sage-shell:sage-root nil)
+  (setq sage-shell:sage-executable (or (executable-find "sage") "sage"))
   :hook ((sage-shell-mode . eldoc-mode)
          (sage-shell:sage-mode . eldoc-mode)
          (sage-shell-mode . (lambda ()

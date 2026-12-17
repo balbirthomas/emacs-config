@@ -19,7 +19,7 @@ environment variables at startup, so the same files work for anyone.
    ;; reads them) -- see step 2.
    (require 'exec-path-from-shell)
    (dolist (var '("EMAIL_NAME" "EMAIL_ADDRESS" "GNUS_NNTP_SERVER"
-                  "IRCSERVER" "IRCNICK" "SAGE_ROOT"))
+                  "IRCSERVER" "IRCNICK"))
      (add-to-list 'exec-path-from-shell-variables var))
    (exec-path-from-shell-initialize)
 
@@ -60,7 +60,6 @@ environment variables at startup, so the same files work for anyone.
 | `GNUS_NNTP_SERVER` | Gnus's Usenet (NNTP) server | Defaults to `news.eternal-september.org` |
 | `IRCNICK` | ERC nickname, and the `auth-source` login used to find your NickServ password | Falls back to your OS login name (`user-login-name`), so connecting never fails outright |
 | `IRCSERVER` | ERC server, used by `M-x erc-connect` / `C-c e f` | Defaults to `irc.libera.chat` |
-| `SAGE_ROOT` | SageMath install root; the executable is derived as `$SAGE_ROOT/bin/sage` | A warning is printed; sage-shell-mode's own defaults apply |
 
 None of these are read directly from `~/.authinfo` or hardcoded elsewhere in
 this directory — `grep -rn getenv-or-warn *.el` in this directory finds every
@@ -74,6 +73,11 @@ place personal configuration is read.
 - Julia (`init-org.el`) is invoked as plain `"julia"` and resolved via your
   shell's `PATH` — no environment variable needed, just make sure `julia` is
   on `PATH`.
+- SageMath (`lang-sage.el`, and SageMath Babel blocks in `init-org.el`)
+  is invoked as plain `"sage"` resolved via `PATH`: the Debian `sagemath`
+  package provides `/usr/bin/sage`. sage-shell-mode comes from the Debian
+  `elpa-sage-shell-mode` package; ob-sagemath (not in Debian) is still
+  loaded from `~/.elisp/ob-sagemath/`.
 
 ## Credentials
 
