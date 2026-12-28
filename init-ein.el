@@ -16,6 +16,10 @@
 ;; - Only formulas are rendered, not other markdown, and only in the
 ;;   current cell. The images are not saved with the notebook.
 ;;
+;; It also makes request.el run its curl processes one at a time
+;; (see `request-curl-under-flock'), because overlapping ones can wipe
+;; the login cookie and make the first `ein:run' fail with a 403.
+;;
 ;; EIN has no renderer of its own, but calls `math-preview-at-point' on
 ;; `C-c C-c' in a markdown cell if that function exists. It normally
 ;; comes from the math-preview package, which needs a separate program
@@ -56,6 +60,35 @@ appear once MathJax, which runs in the background, returns them."
 
 ;; EIN calls this on C-c C-c in a markdown cell, if it is defined.
 (defalias 'math-preview-at-point #'toggle-ein-latex)
+
+;; Run request.el's curl processes one at a time.
+;;
+;; EIN talks to Jupyter through request.el, which starts a separate
+;; curl process for every REST call, all sharing one cookie jar file
+;; (~/.emacs.d/request/curl-cookie-jar) that holds the login cookie.
+;; On exit curl first truncates that file, then writes a temp file and
+;; renames it over the jar. A curl that starts in that window reads an
+;; empty jar, gets "403 Forbidden", and on exit saves its empty jar,
+;; wiping the login cookie for every later request. Right after
+;; `ein:run' logs in, EIN fires several requests at once, so this hit
+;; the first `ein:run' of a session as "ein:content-query-sessions--error
+;; ... ERROR error DATA (http 403)"; a second login refilled the jar.
+;;
+;; `request--curl-command' is request.el's hook for the command line
+;; that starts curl (the config, including the URL, goes on stdin).
+;; Wrapping it in flock(1) on a lock file next to the jar makes each
+;; curl wait until the previous one has finished saving the jar.
+(declare-function request--curl-cookie-jar "request")
+
+(defun request-curl-under-flock (orig)
+  "Prefix ORIG's curl command with flock on the cookie jar's lock file."
+  (if (executable-find "flock")
+      (append (list "flock" (concat (request--curl-cookie-jar) ".lock"))
+              (funcall orig))
+    (funcall orig)))
+
+(with-eval-after-load 'request
+  (advice-add 'request--curl-command :around #'request-curl-under-flock))
 
 (provide 'init-ein)
 ;;; init-ein.el ends here
