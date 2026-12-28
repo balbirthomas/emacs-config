@@ -32,6 +32,7 @@ environment variables at startup, so the same files work for anyone.
    (require 'init-org)
    (require 'init-shell)
    (require 'init-ein)
+   (require 'init-claude)
    (require 'languages)
    (require 'init-custom)
    ```
@@ -106,8 +107,8 @@ Each file is a self-contained `provide`/`require` unit; see its own
 `init-custom.el`, `init-shell.el`, `init-ein.el`) because their bare
 names (`org`, `erc`, `custom`, `shell`, `ein`) are real Emacs/ELPA
 libraries — a same-named file here would either shadow the real one or
-never be reached, depending on load-path order. Every other file
-dropped the prefix as unnecessary.
+never be reached, depending on load-path order. `init-claude.el` has the
+prefix only to match them. Every other file dropped it as unnecessary.
 
 Per-language setup lives in `lang-*.el`, loaded by `languages.el`. One of
 these, `lang-markdown.el`, has a `pandoc-filters/` subdirectory alongside
@@ -127,6 +128,21 @@ and `run-make-target`): write a makefile with `build`/`run`/`clean`/
 (with-eval-after-load 'FEATURE
   (compiled-program-bind-keys SOME-MODE-MAP))
 ```
+
+## Claude Code
+
+`init-claude.el` configures claude-code-ide, which runs Claude Code inside
+Emacs. Nothing starts until you ask for it:
+
+- `M-x claude-code-ide-menu` — menu of all the commands.
+- `M-x claude-code-ide` — start Claude for the current project.
+- `M-x claude-code-ide-stop` — stop it. Hiding its window with
+  `M-x claude-code-ide-toggle` leaves it running.
+
+It needs the locally packaged `elpa-claude-code-ide` and `elpa-web-server`,
+Debian's `elpa-eat`, and `/usr/bin/claude` from Anthropic's `claude-code`
+apt package. Claude is not allowed to evaluate Emacs Lisp in the running
+Emacs; see `claude-code-ide-enable-execute-code`.
 
 ## Optional features (off by default)
 
