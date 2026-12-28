@@ -31,6 +31,7 @@ environment variables at startup, so the same files work for anyone.
    (require 'packages)
    (require 'init-org)
    (require 'init-shell)
+   (require 'init-ein)
    (require 'languages)
    (require 'init-custom)
    ```
@@ -100,10 +101,10 @@ matches against at connection time.
 ## Layout
 
 Each file is a self-contained `provide`/`require` unit; see its own
-`;;; Commentary:` header for what it configures. Four files keep an
+`;;; Commentary:` header for what it configures. Five files keep an
 `init-` prefix on their filename (`init-org.el`, `init-erc.el`,
-`init-custom.el`, `init-shell.el`) because their bare names (`org`,
-`erc`, `custom`, `shell`) are real, already-loaded Emacs/ELPA
+`init-custom.el`, `init-shell.el`, `init-ein.el`) because their bare
+names (`org`, `erc`, `custom`, `shell`, `ein`) are real Emacs/ELPA
 libraries — a same-named file here would either shadow the real one or
 never be reached, depending on load-path order. Every other file
 dropped the prefix as unnecessary.
